@@ -173,6 +173,18 @@ def post_card(m):
     return f'<article class="post" data-item data-category="{E(cat)}"><h3><a href="{E(url)}">{title}</a>{label}</h3><div class="meta">{E(m["date"])} · {E(cat.replace("|"," · "))}</div><p>{E(m.get("excerpt",""))}</p>{badge}<a href="{E(url)}">{"Read on original platform ↗" if m.get("external") else "Read article →"}</a>{discussion}</article>'
 def select(label,key,values):return f'<label><span class="meta">{label} </span><select data-filter="{key}"><option value="">All</option>'+''.join(f'<option value="{E(v)}">{E(v)}</option>' for v in sorted(set(values),reverse=key=='year'))+'</select></label>'
 def controls(choices):return '<div class="controls"><input id="search" type="search" aria-label="Search" placeholder="Search…">'+''.join(select(*c) for c in choices)+'</div><p id="status" class="meta" aria-live="polite"></p>'
+def bib_html(value):
+    """Render only safe inline formatting from Pandoc's CSL JSON."""
+    soup=BeautifulSoup(str(value),'html.parser')
+    allowed={'b','strong','i','em','sup','sub','u','s','small','sc'}
+    for tag in list(soup.find_all(True)):
+        if tag.name in ('script','style','iframe','object'):
+            tag.decompose()
+        elif tag.name not in allowed:
+            tag.unwrap()
+        else:
+            tag.attrs={}
+    return str(soup)
 def publications():
     bib=ROOT/'content/papers.bib'; records=json.loads(run('pandoc','-f','biblatex','-t','csljson',str(bib))); groups=defaultdict(list); types=[]; areas=[]
     for i,r in enumerate(records):
@@ -181,9 +193,9 @@ def publications():
         authors=', '.join(a.get('literal') or ' '.join(filter(None,[a.get('given'),a.get('dropping-particle'),a.get('non-dropping-particle'),a.get('family'),a.get('suffix')])) for a in r.get('author',[]));venue=r.get('container-title') or r.get('publisher') or '';ls=[]
         if r.get('DOI'):ls.append(link('https://doi.org/'+r['DOI'],'DOI'))
         if r.get('URL'):ls.append(link(r['URL'],'arXiv' if 'arxiv.org' in r['URL'] else 'Paper'))
-        if r.get('abstract'):ls.append(f'<details><summary>Abstract</summary><p>{E(r["abstract"])}</p></details>')
+        if r.get('abstract'):ls.append(f'<details><summary>Abstract</summary><p>{bib_html(r["abstract"])}</p></details>')
         bibtext=run('pandoc','-f','csljson','-t','biblatex',stdin=json.dumps([r]));ls.append(f'<button type="button" data-copy="bib-{i}">Copy BibTeX</button><pre hidden id="bib-{i}">{E(bibtext)}</pre>')
-        groups[year].append(f'<article class="publication" data-item data-year="{E(year)}" data-type="{E(typ)}" data-area="{E("|".join(tags))}"><h3>{E(r.get("title","Untitled"))}</h3><p>{E(authors)}</p><p class="meta">{E(venue)} · {E(year)} · {E(typ)}</p>{" · ".join(ls)}</article>')
+        groups[year].append(f'<article class="publication" data-item data-year="{E(year)}" data-type="{E(typ)}" data-area="{E("|".join(tags))}"><h3>{bib_html(r.get("title","Untitled"))}</h3><p>{E(authors)}</p><p class="meta">{bib_html(venue)} · {E(year)} · {E(typ)}</p>{" · ".join(ls)}</article>')
     body=htag(1,heading('publications'))+controls([('Year','year',list(groups)),('Type','type',types),('Area','area',areas)])+''.join(f'<section data-group><h2>{E(y)}</h2>{"".join(groups[y])}</section>' for y in sorted(groups,reverse=True))
     if not records:body+='<p class="note">Publication list to be added. No sample publications are presented as real research.</p>'
     write('publications.html',layout('Publications',body,'Publications'))
