@@ -175,7 +175,7 @@ def build():
         if seen&keys:continue
         seen|=keys;m.update(path=url,external=True);posts.append(m)
     posts.sort(key=lambda m:m['date'],reverse=True)
-    body=f'<div class="eyebrow">Personal academic website</div><h1>About me</h1><p>{E(P["bio"])}</p><h2>Research interests</h2><p>{E(P["interests"])}</p><h2 class="section-rule">Recent posts</h2>'+''.join(post_card(m) for m in posts[:5])+'<p style="margin-top:24px"><a href="blog.html">View all posts →</a></p>'
+    body=f'<h1>About me</h1><p>{E(P["bio"])}</p><h2>Research interests</h2><p>{E(P["interests"])}</p><h2 class="section-rule">Recent posts</h2>'+''.join(post_card(m) for m in posts[:5])+'<p style="margin-top:24px"><a href="blog.html">View all posts →</a></p>'
     write('index.html',layout('Home',body,'Home'));write('blog.html',layout('Blog','<h1>Research notes</h1><p>Mathematical and technical writing.</p>'+controls([('Category','category',[c for m in posts for c in m.get('categories',[])])])+''.join(post_card(m) for m in posts),'Blog'))
     publications();body='<h1>Curriculum vitae</h1>'
     for label,key in [('Academic appointments','appointments'),('Education','education'),('Grants and awards','awards')]:
