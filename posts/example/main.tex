@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,graphicx,hyperref,natbib,xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newcommand{\dist}{d}
+\begin{document}
+\section{Tree metrics}
+\begin{definition}
+A metric is a tree metric if it can be realized by shortest-path distances between designated vertices of a weighted tree.
+\end{definition}
+\section{The four-point condition}
+A classical characterization is due to \citet{buneman1971}.
+\begin{theorem}\label{thm:four}
+A finite metric is a tree metric if and only if, for all $a,b,c,d$, it satisfies
+\begin{equation}\label{eq:four}
+\dist(a,b)+\dist(c,d)\leq\max\{\dist(a,c)+\dist(b,d),\dist(a,d)+\dist(b,c)\}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For the forward direction, consider the minimal subtree spanning the four points. The two largest of the three pairwise sums coincide. This establishes the inequality. The reverse direction is the classical characterization cited above.
+\end{proof}
+Theorem~\ref{thm:four} and Equation~\eqref{eq:four} give a local test for a global representation.
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.72\linewidth]{tree.pdf}
+\caption{A weighted tree on four designated leaves.}\label{fig:tree}
+\end{figure}
+Figure~\ref{fig:tree} is an example of a PDF figure converted to SVG.
+\section{A computational perspective}
+One can check the condition by enumerating all quadruples.
+\begin{verbatim}
+from itertools import product
+for a, b, c, d in product(range(n), repeat=4):
+    assert D[a,b]+D[c,d] <= max(D[a,c]+D[b,d],D[a,d]+D[b,c])
+\end{verbatim}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,13 @@
+{
+  "name": "Sukanya Pandey",
+  "title": "Theoretical Computer Scientist",
+  "affiliation": "Durham University",
+  "bio": "I am a theoretical computer scientist working on graph algorithms, structural graph theory and parameterized complexity. My research explores how structural properties can be exploited to design efficient algorithms.",
+  "interests": "Graph algorithms, structural graph theory, parameterized complexity, metric geometry and theoretical AI alignment.",
+  "email": "", "scholar": "", "github": "", "photo": "",
+  "appointments": [{"dates":"Dec 2025–present", "title":"Career Development Fellow", "place":"Durham University"}],
+  "education": [{"dates":"2024", "title":"PhD, Theoretical Computer Science", "place":"Utrecht University"}],
+  "awards": [],
+  "teaching": [{"title":"Theory of Computation", "detail":"Durham University"},{"title":"Calculus", "detail":"Durham University"},{"title":"Algoritmiek", "detail":"Utrecht University"}],
+  "projects": [], "talks": []
+}
