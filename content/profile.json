@@ -4,9 +4,9 @@
   "affiliation": "Durham University",
   "bio": "I am a theoretical computer scientist working on algorithms, structural graph theory and complexity theory. My research explores how structural properties of networks can be exploited to design efficient algorithms.",
   "interests": "Graph algorithms, structural graph theory, parameterized complexity, metric geometry and theoretical AI alignment.",
-  "email": sukanyapandey[dot]contact[at]gmail.com"", "github": "github.com/pandey-sukanya", "photo": "",
+  "email": sukanyapandey[dot]contact[at]gmail[dot]com"", "github": "github[dot]com/pandey-sukanya", "photo": "",
   "appointments": [{"dates":"Dec 2025–present", "title":"Career Development Fellow", "place":"Durham University, United Kingdom"}{"dates": "Dec 2024-Nov 2025", "title": "Postdoctoral Researcher", "place": "RWTH Aachen University, Germany"}],
-  "education": [{"dates":"2019-2024", "title":"PhD, Theoretical Computer Science", "place":"Utrecht University, The Netherlands"}],
+  "education": [{"dates":"2019-2024", "title":"PhD, Theoretical Computer Science", "place":"Utrecht University, The Netherlands"}{"dates":"2014-2019". "title": "Bachelors and Masters in Science (Mathematics)", "place": "Indian Institute of Science Education and Research, Pune"}],
   "Qualifications": [{"date": "2024", "title": "University Teaching Qualification", "place": "Utrecht University. The Netherlands"}],
   "teaching and coordination": [{"title":"Theory of Computation", "detail":"B.Sc second year module, Durham University"},{"title":"Calculus", "detail":"B.Sc first year module, Durham University"},{"title":"Algoritmiek (Algorithms)", "detail":" B.Sc second/third year course, Utrecht University"}],
   "projects": [], "talks": []
