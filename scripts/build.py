@@ -46,7 +46,11 @@ def safe_unzip(z,dest):
 
 def post_sources():
     for folder in sorted((ROOT/'posts').iterdir()):
-        if folder.is_dir() and (folder/'post.json').exists(): yield slug(folder.name),J(folder/'post.json'),folder
+        if folder.is_dir() and (folder/'post.json').exists():
+            meta=J(folder/'post.json')
+            if meta == []: continue  # Empty metadata disables a post.
+            if not isinstance(meta,dict): raise ValueError(f'{folder}/post.json: expected an object or [] to disable')
+            yield slug(folder.name),meta,folder
     for z in sorted((ROOT/'posts/uploads').glob('*.zip')):
         meta=z.with_suffix('.json')
         if not meta.exists(): raise ValueError(f'Add {meta.name} beside {z.name}')
