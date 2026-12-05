@@ -25,8 +25,26 @@ def slug(s):
     return s
 def write(path,data):
     p=OUT/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(data,encoding='utf-8')
+def heading(key):
+    return P.get('headings',{}).get(key,'')
+def htag(level,value,attrs=''):
+    return f'<h{level}{attrs}>{E(value)}</h{level}>' if value else ''
+def render_sections(sections,posts=None):
+    body=''
+    for section in sections:
+        body+=htag(2,section.get('heading',''))
+        if section.get('type')=='recent_posts':
+            body+=''.join(post_card(m) for m in (posts or [])[:5])+'<p style="margin-top:24px"><a href="blog.html">View all posts →</a></p>'
+        if section.get('text'):
+            body+=f'<p>{E(section["text"])}</p>'
+        for r in section.get('entries',[]):
+            if r.get('dates') or r.get('place'):
+                body+=f'<div class="timeline"><span class="meta">{E(r.get("dates",""))}</span><div><strong>{E(r.get("title",""))}</strong><p>{E(r.get("place",""))}</p></div></div>'
+            else:
+                body+=f'<section class="post"><h3>{E(r.get("title",""))}</h3><p>{E(r.get("detail",""))}</p></section>'
+    return body
 def layout(title,body,active,depth=0,canonical=None,math=False):
-    base='../'*depth or './'; nav=[('Home','index.html'),('Publications','publications.html'),('Blog','blog.html'),('Teaching','teaching.html')]+[(k.title(),k+'.html') for k in ('projects','talks') if P.get(k)]+[('CV','cv.html')]
+    base='../'*depth or './'; nav=[('Home','index.html'),('Publications','publications.html'),('Blog','blog.html'),('Teaching','teaching.html')]+[(k.title(),k+'.html') for k in ('projects','talks') if P.get(k) or P.get(k+'_sections')]+[('CV','cv.html')]
     menu=''.join(f'<a href="{base}{path}"'+(' aria-current="page"' if name==active else '')+f'>{name}</a>' for name,path in nav)
     contacts=''.join(link(P[k] if k!='email' else 'mailto:'+P[k],label) for k,label in [('email','Email'),('scholar','Google Scholar'),('github','GitHub')] if P.get(k))
     photo=P.get('photo') or 'assets/profile.svg'
@@ -144,7 +162,8 @@ def convert(slug_,m,folder):
     write(Path('posts')/slug_/'crosspost.md',export)
     note='<p class="note">Sample article — not a published research post. Remove the example folder when ready.</p>' if m.get('sample') else ''
     discussion=''.join('<p>'+link(m[k],label)+'</p>' for k,label in [('original_url','Original article'),('discussion_url','External discussion')] if m.get(k))
-    body=f'<div class="article-grid"><article><div class="eyebrow">Research notes</div><h1>{E(m["title"])}</h1><p class="meta">{E(m["date"])} · {E(" · ".join(m.get("categories",[])))}</p>{note}{discussion}{soup}<p class="meta"><a href="crosspost.md">Portable article export</a></p></article><aside class="toc"><strong>On this page</strong>{toc}{discussion}</aside></div>'
+    article_eyebrow=f'<div class="eyebrow">{E(heading("article"))}</div>' if heading('article') else ''
+    body=f'<div class="article-grid"><article>{article_eyebrow}<h1>{E(m["title"])}</h1><p class="meta">{E(m["date"])} · {E(" · ".join(m.get("categories",[])))}</p>{note}{discussion}{soup}<p class="meta"><a href="crosspost.md">Portable article export</a></p></article><aside class="toc"><strong>{E(heading("toc"))}</strong>{toc}{discussion}</aside></div>'
     path=f'posts/{slug_}/index.html';write(path,layout(m['title'],body,'Blog',2,m.get('original_url') or (SITE+'/'+path if SITE else None),True));return path
 
 def post_card(m):
@@ -165,7 +184,7 @@ def publications():
         if r.get('abstract'):ls.append(f'<details><summary>Abstract</summary><p>{E(r["abstract"])}</p></details>')
         bibtext=run('pandoc','-f','csljson','-t','biblatex',stdin=json.dumps([r]));ls.append(f'<button type="button" data-copy="bib-{i}">Copy BibTeX</button><pre hidden id="bib-{i}">{E(bibtext)}</pre>')
         groups[year].append(f'<article class="publication" data-item data-year="{E(year)}" data-type="{E(typ)}" data-area="{E("|".join(tags))}"><h3>{E(r.get("title","Untitled"))}</h3><p>{E(authors)}</p><p class="meta">{E(venue)} · {E(year)} · {E(typ)}</p>{" · ".join(ls)}</article>')
-    body='<h1>Publications</h1>'+controls([('Year','year',list(groups)),('Type','type',types),('Area','area',areas)])+''.join(f'<section data-group><h2>{E(y)}</h2>{"".join(groups[y])}</section>' for y in sorted(groups,reverse=True))
+    body=htag(1,heading('publications'))+controls([('Year','year',list(groups)),('Type','type',types),('Area','area',areas)])+''.join(f'<section data-group><h2>{E(y)}</h2>{"".join(groups[y])}</section>' for y in sorted(groups,reverse=True))
     if not records:body+='<p class="note">Publication list to be added. No sample publications are presented as real research.</p>'
     write('publications.html',layout('Publications',body,'Publications'))
 def build():
@@ -179,17 +198,15 @@ def build():
         if seen&keys:continue
         seen|=keys;m.update(path=url,external=True);posts.append(m)
     posts.sort(key=lambda m:m['date'],reverse=True)
-    body=f'<h1>About me</h1><p>{E(P["bio"])}</p><h2>Research interests</h2><p>{E(P["interests"])}</p><h2 class="section-rule">Recent posts</h2>'+''.join(post_card(m) for m in posts[:5])+'<p style="margin-top:24px"><a href="blog.html">View all posts →</a></p>'
-    write('index.html',layout('Home',body,'Home'));write('blog.html',layout('Blog','<h1>Research notes</h1><p>Mathematical and technical writing.</p>'+controls([('Category','category',[c for m in posts for c in m.get('categories',[])])])+''.join(post_card(m) for m in posts),'Blog'))
-    publications();body='<h1>Curriculum vitae</h1>'
-    for label,key in [('Academic appointments','appointments'),('Education','education'),('Qualifications','awards')]:
-        if not P.get(key):continue
-        body+=f'<h2>{label}</h2>'+''.join(f'<div class="timeline"><span class="meta">{E(r["dates"])}</span><div><strong>{E(r["title"])}</strong><p>{E(r.get("place",""))}</p></div></div>' for r in P[key])
-    write('cv.html',layout('Curriculum vitae',body,'CV'))
+    body=htag(1,heading('home'))+f'<p>{E(P["bio"])}</p>'+render_sections(P.get('home_sections',[]),posts)
+    write('index.html',layout('Home',body,'Home'))
+    write('blog.html',layout('Blog',htag(1,heading('blog'))+'<p>Mathematical and technical writing.</p>'+controls([('Category','category',[c for m in posts for c in m.get('categories',[])])])+''.join(post_card(m) for m in posts),'Blog'))
+    publications()
+    write('cv.html',layout('Curriculum vitae',htag(1,heading('cv'))+render_sections(P.get('cv_sections',[])),'CV'))
     for key in ('teaching','projects','talks'):
-        if key!='teaching' and not P.get(key):continue
-        body=f'<h1>{key.title()}</h1>'+''.join(f'<section class="post"><h3>{E(r["title"])}</h3><p>{E(r.get("detail",""))}</p></section>' for r in P.get(key,[]))
-        write(key+'.html',layout(key.title(),body,key.title()))
+        sections=P.get(key+'_sections',[{'entries':P.get(key,[])}])
+        if key!='teaching' and not P.get(key) and not P.get(key+'_sections'):continue
+        write(key+'.html',layout(key.title(),htag(1,heading(key))+render_sections(sections),key.title()))
     items=''.join(f'<item><title>{xml(m["title"])}</title><link>{xml(m["path"] if m.get("external") else SITE+"/"+m["path"])}</link><guid>{xml(m["path"] if m.get("external") else SITE+"/"+m["path"])}</guid><description>{xml(m.get("excerpt",""))}</description><pubDate>{date.fromisoformat(m["date"]).strftime("%a, %d %b %Y 00:00:00 GMT")}</pubDate></item>' for m in posts if not m.get('sample'))
     write('feed.xml',f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{xml(P["name"])} — Research notes</title><link>{xml(SITE or "./")}</link><description>Mathematical and technical writing</description>{items}</channel></rss>')
     if SITE:write('sitemap.xml','<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{xml(SITE+"/"+p.relative_to(OUT).as_posix())}</loc></url>' for p in OUT.rglob('*.html'))+'</urlset>')
