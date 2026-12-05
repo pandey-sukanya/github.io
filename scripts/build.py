@@ -159,7 +159,7 @@ def publications():
     for i,r in enumerate(records):
         year=str(r.get('issued',{}).get('date-parts',[['Undated']])[0][0]);typ={'article-journal':'Journal','paper-conference':'Conference','article':'Preprint'}.get(r.get('type'),'Other');types.append(typ)
         keywords=r.get('keyword','');tags=[s.strip() for s in re.split('[,;]',keywords) if s.strip()] if isinstance(keywords,str) else keywords;areas+=tags
-        authors=', '.join(' '.join(filter(None,[a.get('given'),a.get('family'),a.get('literal')])) for a in r.get('author',[]));venue=r.get('container-title') or r.get('publisher') or '';ls=[]
+        authors=', '.join(a.get('literal') or ' '.join(filter(None,[a.get('given'),a.get('dropping-particle'),a.get('non-dropping-particle'),a.get('family'),a.get('suffix')])) for a in r.get('author',[]));venue=r.get('container-title') or r.get('publisher') or '';ls=[]
         if r.get('DOI'):ls.append(link('https://doi.org/'+r['DOI'],'DOI'))
         if r.get('URL'):ls.append(link(r['URL'],'arXiv' if 'arxiv.org' in r['URL'] else 'Paper'))
         if r.get('abstract'):ls.append(f'<details><summary>Abstract</summary><p>{E(r["abstract"])}</p></details>')
@@ -182,7 +182,7 @@ def build():
     body=f'<h1>About me</h1><p>{E(P["bio"])}</p><h2>Research interests</h2><p>{E(P["interests"])}</p><h2 class="section-rule">Recent posts</h2>'+''.join(post_card(m) for m in posts[:5])+'<p style="margin-top:24px"><a href="blog.html">View all posts →</a></p>'
     write('index.html',layout('Home',body,'Home'));write('blog.html',layout('Blog','<h1>Research notes</h1><p>Mathematical and technical writing.</p>'+controls([('Category','category',[c for m in posts for c in m.get('categories',[])])])+''.join(post_card(m) for m in posts),'Blog'))
     publications();body='<h1>Curriculum vitae</h1>'
-    for label,key in [('Academic appointments','appointments'),('Education','education'),('Grants and awards','awards')]:
+    for label,key in [('Academic appointments','appointments'),('Education','education'),('Qualifications','awards')]:
         if not P.get(key):continue
         body+=f'<h2>{label}</h2>'+''.join(f'<div class="timeline"><span class="meta">{E(r["dates"])}</span><div><strong>{E(r["title"])}</strong><p>{E(r.get("place",""))}</p></div></div>' for r in P[key])
     write('cv.html',layout('Curriculum vitae',body,'CV'))
