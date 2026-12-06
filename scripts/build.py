@@ -212,7 +212,7 @@ def build():
     posts.sort(key=lambda m:m['date'],reverse=True)
     body=htag(1,heading('home'))+f'<p>{E(P["bio"])}</p>'+render_sections(P.get('home_sections',[]),posts)
     write('index.html',layout('Home',body,'Home'))
-    write('blog.html',layout('Blog',htag(1,heading('blog'))+'<p>Mathematical and technical writing.</p>'+controls([('Category','category',[c for m in posts for c in m.get('categories',[])])])+''.join(post_card(m) for m in posts),'Blog'))
+    write('blog.html',layout('Blog',htag(1,heading('blog'))+(f'<p>{E(P.get("blog_tagline", ""))}</p>' if P.get('blog_tagline') else '')+controls([('Category','category',[c for m in posts for c in m.get('categories',[])])])+''.join(post_card(m) for m in posts),'Blog'))
     publications()
     write('cv.html',layout('Curriculum vitae',htag(1,heading('cv'))+render_sections(P.get('cv_sections',[])),'CV'))
     for key in ('teaching','projects','talks'):
@@ -220,7 +220,7 @@ def build():
         if key!='teaching' and not P.get(key) and not P.get(key+'_sections'):continue
         write(key+'.html',layout(key.title(),htag(1,heading(key))+render_sections(sections),key.title()))
     items=''.join(f'<item><title>{xml(m["title"])}</title><link>{xml(m["path"] if m.get("external") else SITE+"/"+m["path"])}</link><guid>{xml(m["path"] if m.get("external") else SITE+"/"+m["path"])}</guid><description>{xml(m.get("excerpt",""))}</description><pubDate>{date.fromisoformat(m["date"]).strftime("%a, %d %b %Y 00:00:00 GMT")}</pubDate></item>' for m in posts if not m.get('sample'))
-    write('feed.xml',f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{xml(P["name"])} — Research notes</title><link>{xml(SITE or "./")}</link><description>Mathematical and technical writing</description>{items}</channel></rss>')
+    write('feed.xml',f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{xml(P["name"])} — Research notes</title><link>{xml(SITE or "./")}</link><description>{xml(P.get("blog_tagline") or "")}</description>{items}</channel></rss>')
     if SITE:write('sitemap.xml','<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{xml(SITE+"/"+p.relative_to(OUT).as_posix())}</loc></url>' for p in OUT.rglob('*.html'))+'</urlset>')
     print(f'Built {len(list(OUT.rglob("*.html")))} pages, {len(posts)} posts in {OUT}')
 if __name__=='__main__':build()
