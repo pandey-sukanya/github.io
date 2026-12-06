@@ -192,7 +192,7 @@ def publications():
         keywords=r.get('keyword','');tags=[s.strip() for s in re.split('[,;]',keywords) if s.strip()] if isinstance(keywords,str) else keywords;areas+=tags
         authors=', '.join(a.get('literal') or ' '.join(filter(None,[a.get('given'),a.get('dropping-particle'),a.get('non-dropping-particle'),a.get('family'),a.get('suffix')])) for a in r.get('author',[]));venue=r.get('container-title') or r.get('publisher') or '';ls=[]
         if r.get('DOI'):ls.append(link('https://doi.org/'+r['DOI'],'DOI'))
-        if r.get('URL'):ls.append(link(r['URL'],'Thesis' if r.get('type') in ('book','thesis') else 'arXiv' if 'arxiv.org' in r['URL'] else 'Paper'))
+        if r.get('URL'):ls.append(link(r['URL'],'Book' if r.get('type')=='book' else 'Thesis' if r.get('type')=='thesis' else 'arXiv' if 'arxiv.org' in r['URL'] else 'Paper'))
         if r.get('abstract'):ls.append(f'<details><summary>Abstract</summary><p>{bib_html(r["abstract"])}</p></details>')
         bibtext=run('pandoc','-f','csljson','-t','biblatex',stdin=json.dumps([r]));ls.append(f'<button type="button" data-copy="bib-{i}">Copy BibTeX</button><pre hidden id="bib-{i}">{E(bibtext)}</pre>')
         groups[year].append(f'<article class="publication" data-item data-year="{E(year)}" data-type="{E(typ)}" data-area="{E("|".join(tags))}"><h3>{bib_html(r.get("title","Untitled"))}</h3><p>{E(authors)}</p><p class="meta">{bib_html(venue)} · {E(year)} · {E(typ)}</p>{" · ".join(ls)}</article>')
